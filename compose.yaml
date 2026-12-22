@@ -11,14 +11,6 @@ services:
     stdin_open: true
     stop_signal: SIGINT # same as Ctrl+C, so sessions can be resumed
     restart: unless-stopped # the server exits after a ~10 minute network outage
-    # FUSE mounts need all three of these. They weaken container isolation: root
-    # in the container (dev has sudo) could take over the host.
-    devices:
-      - /dev/fuse
-    cap_add:
-      - SYS_ADMIN # mount(2)
-    security_opt:
-      - apparmor=unconfined # Docker's default profile denies mount
     environment:
       TZ: ${TZ:-UTC}
     volumes:

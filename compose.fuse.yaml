@@ -1,0 +1,15 @@
+# Opt-in FUSE support. Not loaded by default; enable it with:
+#   docker compose -f compose.yaml -f compose.fuse.yaml up -d
+# or set COMPOSE_FILE=compose.yaml:compose.fuse.yaml in .env
+#
+# FUSE mounts need all three of these. They weaken container isolation: root in
+# the container (dev has sudo) could take over the host.
+
+services:
+  claude:
+    devices:
+      - /dev/fuse
+    cap_add:
+      - SYS_ADMIN # mount(2)
+    security_opt:
+      - apparmor=unconfined # Docker's default profile denies mount
