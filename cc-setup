@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# One-time interactive setup. Everything it saves is in the home volume.
+set -euo pipefail
+
+echo "== Claude login (needs a claude.ai subscription; API keys and setup-token can't do Remote Control)"
+claude auth status >/dev/null 2>&1 || claude auth login
+
+echo "== GitHub login"
+gh auth status >/dev/null 2>&1 || gh auth login --hostname github.com --git-protocol https
+gh auth setup-git
+
+echo "== Git identity"
+if ! git config --global user.name >/dev/null; then
+  read -rp "Git name: " name
+  git config --global user.name "$name"
+fi
+if ! git config --global user.email >/dev/null; then
+  read -rp "Git email: " email
+  git config --global user.email "$email"
+fi
+git config --global init.defaultBranch main
+
+key=~/.ssh/id_signing
+if [ ! -f "$key" ]; then
+  mkdir -p -m 700 ~/.ssh
+  ssh-keygen -q -t ed25519 -N '' -C claude-remote -f "$key"
+fi
+git config --global gpg.format ssh
+git config --global user.signingkey "$key.pub"
+git config --global commit.gpgsign true
+echo "Commits are signed with this container's own key. Add it to GitHub as a *signing* key:"
+cat "$key.pub"
+
+echo
+echo "== Starting Remote Control. Answer its prompts, check it connects, then press Ctrl+C"
+echo "   and run: docker compose up -d"
+exec claude remote-control --spawn same-dir
