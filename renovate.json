@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>andrewheberle/renovate-config#v1.2.0", "customManagers:dockerfileVersions"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The versions the image's tests install",
+      "managerFilePatterns": ["/^test/.+\\.sh$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+_VERSION=(?<currentValue>\\S+)"]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+name: Build and test
+description: Builds the image as claude-remote:test and runs test/image.sh on it
+
+runs:
+  using: composite
+  steps:
+    - name: Lint the scripts
+      shell: bash
+      run: shellcheck cc-setup entrypoint test/image.sh && shellcheck --shell=bash test/tools.sh test/browser.sh test/fuse.sh
+    - name: Build
+      shell: bash
+      run: docker build --pull --tag claude-remote:test .
+    - name: Test
+      shell: bash
+      run: test/image.sh claude-remote:test

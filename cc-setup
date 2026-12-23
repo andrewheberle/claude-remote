@@ -22,7 +22,7 @@ git config --global init.defaultBranch main
 
 key=~/.ssh/id_signing
 if [ ! -f "$key" ]; then
-  mkdir -p -m 700 ~/.ssh
+  install -d -m 700 ~/.ssh
   ssh-keygen -q -t ed25519 -N '' -C claude-remote -f "$key"
 fi
 git config --global gpg.format ssh
