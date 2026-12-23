@@ -2,8 +2,8 @@ name: claude-remote
 
 services:
   claude:
-    build: .
-    image: claude-remote
+    # Set IMAGE to a commit's tag to pin or roll back, or to test a local build
+    image: ${IMAGE:-ghcr.io/andrewheberle/claude-remote:latest}
     hostname: claude-remote # prefix for session names in the Claude app
     command: ["claude", "remote-control", "--spawn", "same-dir", "--permission-mode", "${PERMISSION_MODE:-auto}"]
     init: true

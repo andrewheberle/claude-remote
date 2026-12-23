@@ -1,6 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "local>andrewheberle/renovate-config"
+  "extends": ["github>andrewheberle/renovate-config#v1.2.0", "customManagers:dockerfileVersions"],
+  "ignorePaths": [],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The versions the image's tests install. config:recommended ignores test folders, so ignorePaths is emptied for them",
+      "managerFilePatterns": ["/^test/.+\\.sh$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+_VERSION=(?<currentValue>\\S+)"]
+    }
   ]
 }

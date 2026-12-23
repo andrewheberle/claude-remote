@@ -3,7 +3,8 @@
 # or set COMPOSE_FILE=compose.yaml:compose.fuse.yaml in .env
 #
 # FUSE mounts need all three of these. They weaken container isolation: root in
-# the container (dev has sudo) could take over the host.
+# the container could take over the host, so the image gives dev no way to become
+# root. dev mounts through fusermount3, which is setuid.
 
 services:
   claude:

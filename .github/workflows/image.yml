@@ -1,0 +1,56 @@
+name: Image
+
+# Builds and tests the image for every pull request. On main it then publishes
+# the image it tested, as latest and as the commit's tag.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  # Rebuilds main with today's Debian packages
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  image:
+    name: image
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-and-test
+
+  publish:
+    name: publish
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-and-test
+      - name: Push the image
+        env:
+          IMAGE: ghcr.io/andrewheberle/claude-remote
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for tag in "sha-${GITHUB_SHA::12}" latest; do
+            docker tag claude-remote:test "$IMAGE:$tag"
+            docker push --quiet "$IMAGE:$tag"
+          done
+          echo "Published \`$IMAGE:sha-${GITHUB_SHA::12}\`, also as \`latest\`" >> "$GITHUB_STEP_SUMMARY"
