@@ -18,11 +18,23 @@ Settings go in a `.env` file beside `compose.yaml`:
 
 | Setting | Default | What it does |
 |---|---|---|
+| `NAME` | `claude-remote` | The container's hostname, which the Claude app shows in session names |
 | `WORKSPACE` | a Docker volume | A host folder to mount at `/workspace` |
 | `PERMISSION_MODE` | `auto` | Claude Code's permission mode |
 | `TZ` | `UTC` | The time zone |
 | `IMAGE` | `ghcr.io/andrewheberle/claude-remote:latest` | The image, to pin or roll back |
 | `COMPOSE_FILE` | `compose.yaml` | Set to `compose.yaml:compose.fuse.yaml` for FUSE |
+
+### More than one copy
+
+Give each copy its own `NAME`, so you can tell their sessions apart in the Claude app. Copies on the same Docker host also need their own `COMPOSE_PROJECT_NAME`, or they share one container and its volumes:
+
+```bash
+NAME=claude-flarefs
+COMPOSE_PROJECT_NAME=claude-flarefs
+```
+
+The name applies once the container is recreated, so sessions started before then keep the old one.
 
 ### FUSE
 
