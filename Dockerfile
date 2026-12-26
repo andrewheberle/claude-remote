@@ -55,7 +55,7 @@ COPY --from=goreleaser /usr/bin/goreleaser /usr/local/bin/
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/
 
 # renovate: datasource=npm depName=pnpm
-ARG PNPM_VERSION=12.30.1
+ARG PNPM_VERSION=12.31.0
 RUN ln -sf bun /usr/local/bin/bunx \
  && rm -f /usr/local/bin/docker-entrypoint.sh \
  && npm install -g "pnpm@${PNPM_VERSION}" && npm cache clean --force
