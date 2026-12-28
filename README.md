@@ -4,6 +4,8 @@ A container for running [Claude Code](https://code.claude.com/docs) on your own 
 
 The image is `ghcr.io/andrewheberle/claude-remote`, for amd64. Claude Code isn't in it: the container installs it into the home volume the first time it starts, and it updates itself from there.
 
+CodeRabbit's CLI isn't in it either. `cc-setup` offers to install it into the home volume and sign you in. To add it to a container that's already set up, run its [install script](https://docs.coderabbit.ai/cli) there.
+
 ## Set it up
 
 You need Docker with Compose, and a claude.ai subscription.
