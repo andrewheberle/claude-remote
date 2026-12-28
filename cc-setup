@@ -31,6 +31,19 @@ git config --global commit.gpgsign true
 echo "Commits are signed with this container's own key. Add it to GitHub as a *signing* key:"
 cat "$key.pub"
 
+echo "== CodeRabbit CLI (optional)"
+# Not in the image, because its terms don't let us redistribute it
+if ! command -v coderabbit >/dev/null; then
+  read -rp "Install it, to review changes before they're pushed? [y/N] " answer
+  if [[ $answer == [Yy]* ]]; then
+    curl -fsSL https://cli.coderabbit.ai/install.sh | CI=1 sh # CI skips its questions
+  fi
+fi
+# Its exit status is 0 even when signed out
+if command -v coderabbit >/dev/null && ! coderabbit auth status --agent | grep -q '"authenticated":true'; then
+  coderabbit auth login || echo "Not signed in to CodeRabbit. To try again: coderabbit auth login"
+fi
+
 echo
 echo "== Starting Remote Control. Answer its prompts, check it connects, then press Ctrl+C"
 echo "   and run: docker compose up -d"
